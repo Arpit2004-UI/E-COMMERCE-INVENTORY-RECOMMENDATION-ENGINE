@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ShopEngine — E-Commerce Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+
+<style>
+/* ── Reset & tokens ─────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #0c0c0e;
+  --surface:   #141416;
+  --card:      #1a1a1d;
+  --border:    #2a2a2e;
+  --border2:   #3a3a40;
+  --accent:    #e8ff47;
+  --accent2:   #47ffe8;
+  --accent3:   #ff6b47;
+  --text:      #f0ede8;
+  --muted:     #7a7880;
+  --muted2:    #a09ea8;
+  --elec:      #47ffe8;
+  --cloth:     #ff6b9d;
+  --book:      #ffa347;
+  --font-head: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --r:         12px;
+  --r2:        20px;
+  --shadow:    0 2px 24px rgba(0,0,0,0.5);
+}
+
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* ── Sidebar ─────────────────────────────────────────────────── */
+.layout { display: flex; min-height: 100vh; }
+
+.sidebar {
+  width: 220px;
+  min-width: 220px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.logo {
+  padding: 28px 24px 24px;
+  border-bottom: 1px solid var(--border);
+}
+.logo-mark {
+  font-family: var(--font-head);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo-dot {
+  width: 28px; height: 28px;
+  background: var(--accent);
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+.logo-sub { font-size: 11px; color: var(--muted); margin-top: 3px; letter-spacing: 0.08em; text-transform: uppercase; }
+
+nav { padding: 16px 12px; flex: 1; }
+.nav-section { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; padding: 12px 12px 6px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--muted2);
+  font-size: 14px;
+  font-weight: 400;
+  transition: all 0.15s;
+  border: none; background: none; width: 100%; text-align: left;
+}
+.nav-item:hover { background: var(--card); color: var(--text); }
+.nav-item.active { background: var(--accent); color: #000; font-weight: 600; }
+.nav-item.active .nav-icon { opacity: 1; }
+.nav-icon { font-size: 16px; width: 20px; text-align: center; opacity: 0.6; }
+
+.sidebar-bottom {
+  padding: 16px;
+  border-top: 1px solid var(--border);
+}
+.status-pill {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 12px;
+  background: var(--card);
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--muted2);
+}
+.dot-live { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+/* ── Main content ────────────────────────────────────────────── */
+.main {
+  flex: 1;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 32px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.page-title {
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+.search-wrap { position: relative; }
+.search-wrap input {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 8px 12px 8px 36px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: var(--font-body);
+  width: 200px;
+  transition: border-color 0.2s;
+}
+.search-wrap input:focus { outline: none; border-color: var(--border2); }
+.search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 14px; }
+
+.content { padding: 28px 32px; flex: 1; }
+
+/* ── Panels ──────────────────────────────────────────────────── */
+.panel { display: none; }
+.panel.active { display: block; }
+.panel-title {
+  font-family: var(--font-head);
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 20px;
+  letter-spacing: -0.2px;
+}
+
+/* ── Stats row ───────────────────────────────────────────────── */
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+.stat-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 20px 22px;
+}
+.stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 8px; }
+.stat-val { font-family: var(--font-head); font-size: 32px; font-weight: 800; letter-spacing: -1px; }
+.stat-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.stat-accent { color: var(--accent); }
+.stat-accent2 { color: var(--accent2); }
+.stat-accent3 { color: var(--accent3); }
+
+/* ── Category filter ─────────────────────────────────────────── */
+.filter-row { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+.filter-chip {
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--muted2);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.filter-chip:hover { border-color: var(--border2); color: var(--text); }
+.filter-chip.active { background: var(--accent); border-color: var(--accent); color: #000; font-weight: 600; }
+
+/* ── Product grid ────────────────────────────────────────────── */
+.product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap: 16px; }
+.prod-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 20px;
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.15s;
+  position: relative;
+  overflow: hidden;
+}
+.prod-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  border-radius: var(--r2) var(--r2) 0 0;
+}
+.prod-card.elec::before { background: var(--elec); }
+.prod-card.cloth::before { background: var(--cloth); }
+.prod-card.book::before { background: var(--book); }
+.prod-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+.prod-type-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 20px;
+  margin-bottom: 12px;
+}
+.badge-elec { background: rgba(71,255,232,0.12); color: var(--elec); }
+.badge-cloth { background: rgba(255,107,157,0.12); color: var(--cloth); }
+.badge-book { background: rgba(255,163,71,0.12); color: var(--book); }
+
+.prod-name { font-family: var(--font-head); font-size: 15px; font-weight: 600; margin-bottom: 8px; line-height: 1.3; }
+.prod-row { display: flex; justify-content: space-between; align-items: baseline; margin-top: 12px; }
+.prod-original { font-size: 12px; color: var(--muted); text-decoration: line-through; }
+.prod-final { font-family: var(--font-head); font-size: 20px; font-weight: 700; color: var(--accent); }
+.prod-discount { font-size: 11px; background: rgba(232,255,71,0.12); color: var(--accent); padding: 2px 8px; border-radius: 20px; }
+.prod-stock { font-size: 12px; color: var(--muted); margin-top: 10px; }
+.prod-extra { font-size: 12px; color: var(--muted2); margin-top: 4px; }
+.buy-btn {
+  width: 100%;
+  margin-top: 14px;
+  padding: 9px;
+  background: transparent;
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.buy-btn:hover { background: var(--accent); border-color: var(--accent); color: #000; }
+
+/* ── Lookup ──────────────────────────────────────────────────── */
+.lookup-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 28px;
+  max-width: 600px;
+  margin-bottom: 24px;
+}
+.lookup-row { display: flex; gap: 10px; margin-bottom: 16px; }
+.lookup-row input { flex: 1; }
+.complexity-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(71,255,232,0.1);
+  color: var(--accent2);
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  margin-bottom: 20px;
+}
+.id-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.id-chip {
+  padding: 5px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  font-size: 12px;
+  font-family: monospace;
+  color: var(--muted2);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.id-chip:hover { border-color: var(--accent); color: var(--accent); }
+.result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.result-item { background: var(--surface); border-radius: 8px; padding: 12px 14px; }
+.result-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 4px; }
+.result-val { font-size: 15px; color: var(--text); font-weight: 500; }
+
+/* ── Recommendations ─────────────────────────────────────────── */
+.rec-controls {
+  display: flex; gap: 12px; align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 20px 24px;
+}
+.rec-controls label { font-size: 13px; color: var(--muted); margin-right: 6px; }
+.select-input {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: var(--font-body);
+  cursor: pointer;
+}
+.algo-toggle { display: flex; gap: 4px; }
+.algo-btn {
+  padding: 7px 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted2);
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: var(--font-body);
+}
+.algo-btn.active { background: var(--accent2); border-color: var(--accent2); color: #000; }
+
+.rec-section-label {
+  font-family: var(--font-head);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 12px;
+}
+.owned-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+.owned-chip {
+  padding: 5px 14px;
+  background: rgba(232,255,71,0.08);
+  border: 1px solid rgba(232,255,71,0.25);
+  border-radius: 20px;
+  font-size: 12px;
+  color: var(--accent);
+}
+.rec-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px,1fr)); gap: 14px; }
+.rec-why { font-size: 11px; color: var(--muted); font-style: italic; margin-top: 8px; }
+.empty-rec { color: var(--muted); font-size: 14px; padding: 24px 0; }
+
+/* ── Purchase form ───────────────────────────────────────────── */
+.purchase-wrap { display: grid; grid-template-columns: 1fr 400px; gap: 24px; align-items: start; }
+.form-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 28px;
+}
+.form-title { font-family: var(--font-head); font-size: 16px; font-weight: 700; margin-bottom: 20px; }
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 6px; }
+input, select {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: var(--font-body);
+  transition: border-color 0.2s;
+}
+input:focus, select:focus { outline: none; border-color: var(--accent); }
+.submit-btn {
+  width: 100%;
+  padding: 12px;
+  background: var(--accent);
+  border: none;
+  border-radius: 10px;
+  font-family: var(--font-head);
+  font-size: 15px;
+  font-weight: 700;
+  color: #000;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  margin-top: 8px;
+}
+.submit-btn:hover { opacity: 0.88; }
+.alert {
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-top: 12px;
+  display: none;
+}
+.alert-success { background: rgba(74,222,128,0.12); border: 1px solid rgba(74,222,128,0.3); color: #4ade80; }
+.alert-error   { background: rgba(255,107,71,0.12);  border: 1px solid rgba(255,107,71,0.3);  color: var(--accent3); }
+.log-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--r2); padding: 24px; }
+.log-title { font-family: var(--font-head); font-size: 15px; font-weight: 700; margin-bottom: 16px; }
+.log-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.log-item:last-child { border-bottom: none; }
+.log-user { color: var(--accent2); font-weight: 500; }
+.log-total { color: var(--accent); font-family: var(--font-head); font-weight: 700; }
+
+/* ── Graph view ──────────────────────────────────────────────── */
+.graph-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 24px;
+}
+.graph-legend { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 20px; }
+.legend-item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted2); }
+.legend-dot { width: 12px; height: 12px; border-radius: 50%; }
+#graph-canvas { width: 100%; border-radius: 12px; overflow: hidden; }
+
+/* ── Users panel ─────────────────────────────────────────────── */
+.users-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(280px,1fr)); gap: 16px; }
+.user-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--r2); padding: 20px; }
+.user-avatar {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg,var(--accent),var(--accent2));
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-head);
+  font-size: 16px;
+  font-weight: 800;
+  color: #000;
+  margin-bottom: 12px;
+}
+.user-name { font-family: var(--font-head); font-size: 16px; font-weight: 700; }
+.user-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.user-chip { font-size: 11px; padding: 3px 10px; border-radius: 20px; background: var(--surface); border: 1px solid var(--border); color: var(--muted2); }
+
+/* ── Loading / Error ─────────────────────────────────────────── */
+.loader { text-align: center; padding: 60px; color: var(--muted); }
+.loader-spin {
+  width: 36px; height: 36px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  margin: 0 auto 16px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.server-error {
+  background: rgba(255,107,71,0.1);
+  border: 1px solid rgba(255,107,71,0.3);
+  border-radius: var(--r);
+  padding: 16px 20px;
+  color: var(--accent3);
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+/* ── Animations ──────────────────────────────────────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade-up { animation: fadeUp 0.3s ease forwards; }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- ── Sidebar ─────────────────────────────────────────── -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-mark">
+        <span class="logo-dot">🛒</span> Shop<br>Engine
+      </div>
+      <div class="logo-sub">Inventory &amp; Recommender</div>
+    </div>
+
+    <nav>
+      <div class="nav-section">Main</div>
+      <button class="nav-item active" onclick="navigate('dashboard')">
+        <span class="nav-icon">◼</span> Dashboard
+      </button>
+      <button class="nav-item" onclick="navigate('catalog')">
+        <span class="nav-icon">▦</span> Catalog
+      </button>
+      <button class="nav-item" onclick="navigate('lookup')">
+        <span class="nav-icon">⌕</span> Hash Lookup
+      </button>
+
+      <div class="nav-section">Intelligence</div>
+      <button class="nav-item" onclick="navigate('recommend')">
+        <span class="nav-icon">✦</span> Recommendations
+      </button>
+      <button class="nav-item" onclick="navigate('graph')">
+        <span class="nav-icon">⬡</span> Graph View
+      </button>
+
+      <div class="nav-section">Operations</div>
+      <button class="nav-item" onclick="navigate('purchase')">
+        <span class="nav-icon">＋</span> Purchase
+      </button>
+      <button class="nav-item" onclick="navigate('users')">
+        <span class="nav-icon">◉</span> Users
+      </button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="status-pill">
+        <div class="dot-live" id="status-dot"></div>
+        <span id="status-text">Connecting…</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Main ───────────────────────────────────────────── -->
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title" id="page-title">Dashboard</div>
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search-input" placeholder="Search products…" oninput="onSearch(this.value)"/>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- Dashboard -->
+      <div class="panel active" id="panel-dashboard">
+        <div class="stats-row" id="stats-row">
+          <div class="stat-card"><div class="stat-label">Products</div><div class="stat-val stat-accent" id="s-products">—</div></div>
+          <div class="stat-card"><div class="stat-label">Total Stock</div><div class="stat-val stat-accent2" id="s-stock">—</div></div>
+          <div class="stat-card"><div class="stat-label">Active Users</div><div class="stat-val stat-accent3" id="s-users">—</div></div>
+          <div class="stat-card"><div class="stat-label">Purchases</div><div class="stat-val" id="s-purchases">—</div></div>
+        </div>
+        <div class="panel-title">All Products</div>
+        <div id="db-error" class="server-error" style="display:none">
+          ⚠ Cannot reach backend at <strong>localhost:8080</strong>. Start the C++ server first:<br/>
+          <code style="font-size:13px;margin-top:6px;display:block">cd backend &amp;&amp; make &amp;&amp; ./server</code>
+        </div>
+        <div class="filter-row" id="dash-filters">
+          <span class="filter-chip active" onclick="filterDash(this,'All')">All</span>
+          <span class="filter-chip" onclick="filterDash(this,'Electronics')">Electronics</span>
+          <span class="filter-chip" onclick="filterDash(this,'Clothing')">Clothing</span>
+          <span class="filter-chip" onclick="filterDash(this,'Books')">Books</span>
+        </div>
+        <div class="product-grid" id="dash-grid"></div>
+      </div>
+
+      <!-- Catalog -->
+      <div class="panel" id="panel-catalog">
+        <div class="panel-title">Product Catalog</div>
+        <div class="filter-row" id="cat-filters">
+          <span class="filter-chip active" onclick="filterCat(this,'All')">All</span>
+          <span class="filter-chip" onclick="filterCat(this,'Electronics')">Electronics</span>
+          <span class="filter-chip" onclick="filterCat(this,'Clothing')">Clothing</span>
+          <span class="filter-chip" onclick="filterCat(this,'Books')">Books</span>
+        </div>
+        <div class="product-grid" id="cat-grid"></div>
+      </div>
+
+      <!-- Hash Lookup -->
+      <div class="panel" id="panel-lookup">
+        <div class="panel-title">O(1) Hash Map Lookup</div>
+        <div class="lookup-box">
+          <div class="complexity-tag">⚡ unordered_map&lt;string, Product*&gt; — O(1) average lookup</div>
+          <div class="lookup-row">
+            <input type="text" id="lookup-id" placeholder="Enter Product ID (e.g. E001)" onkeydown="if(event.key==='Enter')doLookup()"/>
+            <button class="submit-btn" style="width:auto;padding:10px 20px;font-size:14px;" onclick="doLookup()">Look up</button>
+          </div>
+          <div class="panel-title" style="font-size:14px;margin-bottom:10px;">Available IDs</div>
+          <div class="id-chips" id="id-chips"></div>
+        </div>
+        <div id="lookup-result"></div>
+      </div>
+
+      <!-- Recommendations -->
+      <div class="panel" id="panel-recommend">
+        <div class="panel-title">Graph-Based Recommendations</div>
+        <div class="rec-controls">
+          <div>
+            <label>User</label>
+            <select class="select-input" id="rec-user" onchange="loadRecs()">
+              <option>Alice</option><option>Bob</option><option>Charlie</option>
+              <option>Diana</option><option>Eve</option><option>Frank</option>
+            </select>
+          </div>
+          <div>
+            <label>Algorithm</label>
+            <div class="algo-toggle">
+              <button class="algo-btn active" id="btn-bfs" onclick="setAlgo('BFS')">BFS</button>
+              <button class="algo-btn" id="btn-dfs" onclick="setAlgo('DFS')">DFS</button>
+            </div>
+          </div>
+        </div>
+        <div id="rec-output"></div>
+      </div>
+
+      <!-- Graph -->
+      <div class="panel" id="panel-graph">
+        <div class="panel-title">Bipartite User-Product Graph</div>
+        <div class="graph-card">
+          <div class="graph-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:#47ffe8"></div>User node</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#47ffe8;opacity:0.4"></div>Electronics</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#ff6b9d"></div>Clothing</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#ffa347"></div>Books</div>
+          </div>
+          <canvas id="graph-canvas" height="500"></canvas>
+        </div>
+      </div>
+
+      <!-- Purchase -->
+      <div class="panel" id="panel-purchase">
+        <div class="panel-title">Purchase Product</div>
+        <div class="purchase-wrap">
+          <div class="form-card">
+            <div class="form-title">New Purchase</div>
+            <div class="form-group">
+              <label>User ID</label>
+              <input type="text" id="buy-user" placeholder="e.g. Alice, Bob, NewUser…"/>
+            </div>
+            <div class="form-group">
+              <label>Product ID</label>
+              <select id="buy-pid" class="select-input"></select>
+            </div>
+            <div class="form-group">
+              <label>Quantity</label>
+              <input type="number" id="buy-qty" value="1" min="1" max="100"/>
+            </div>
+            <button class="submit-btn" onclick="doPurchase()">Complete Purchase →</button>
+            <div class="alert alert-success" id="buy-success"></div>
+            <div class="alert alert-error"   id="buy-error"></div>
+          </div>
+          <div class="log-card">
+            <div class="log-title">Purchase Log</div>
+            <div id="purchase-log"><p style="color:var(--muted);font-size:14px;">No purchases yet.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Users -->
+      <div class="panel" id="panel-users">
+        <div class="panel-title">Users &amp; Purchase History</div>
+        <div class="users-grid" id="users-grid"></div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /layout -->
+
+<script>
+const API = 'http://localhost:8080';
+let allProducts = [];
+let allUsers    = [];
+let currentAlgo = 'BFS';
+let purchaseLog = [];
+let dashFilter  = 'All';
+let catFilter   = 'All';
+
+// ── API ────────────────────────────────────────────────────────
+async function api(path, method='GET', body=null) {
+  const opts = { method, headers: {'Content-Type':'application/json'} };
+  if (body) opts.body = JSON.stringify(body);
+  const r = await fetch(API + path, opts);
+  return r.json();
+}
+
+// ── Boot ───────────────────────────────────────────────────────
+async function boot() {
+  try {
+    allProducts = await api('/api/products');
+    allUsers    = await api('/api/users');
+    setStatus(true);
+    document.getElementById('db-error').style.display = 'none';
+    renderStats();
+    renderDash();
+    renderCatalog();
+    renderIdChips();
+    renderProductSelect();
+    renderUsers();
+    drawGraph();
+    loadRecs();
+  } catch(e) {
+    setStatus(false);
+    document.getElementById('db-error').style.display = 'block';
+  }
+}
+
+function setStatus(ok) {
+  const dot  = document.getElementById('status-dot');
+  const text = document.getElementById('status-text');
+  dot.style.background  = ok ? '#4ade80' : '#f87171';
+  text.textContent      = ok ? 'Backend live' : 'Offline';
+}
+
+// ── Navigate ───────────────────────────────────────────────────
+const pageNames = {
+  dashboard:'Dashboard', catalog:'Catalog', lookup:'Hash Lookup',
+  recommend:'Recommendations', graph:'Graph View', purchase:'Purchase', users:'Users'
+};
+
+function navigate(page) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('panel-'+page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.getAttribute('onclick')?.includes(page)) n.classList.add('active');
+  });
+  document.getElementById('page-title').textContent = pageNames[page] || page;
+  if (page === 'graph') drawGraph();
+  if (page === 'recommend') loadRecs();
+}
+
+// ── Stats ──────────────────────────────────────────────────────
+function renderStats() {
+  const stock = allProducts.reduce((a,p)=>a+p.stock,0);
+  const totalPurchases = allUsers.reduce((a,u)=>a+u.purchases.length,0);
+  document.getElementById('s-products').textContent  = allProducts.length;
+  document.getElementById('s-stock').textContent     = stock.toLocaleString();
+  document.getElementById('s-users').textContent     = allUsers.length;
+  document.getElementById('s-purchases').textContent = totalPurchases;
+}
+
+// ── Product card ───────────────────────────────────────────────
+function typeClass(t) { return t==='Electronics'?'elec':t==='Clothing'?'cloth':'book'; }
+function badgeClass(t) { return t==='Electronics'?'badge-elec':t==='Clothing'?'badge-cloth':'badge-book'; }
+function extra(p) {
+  if (p.brand)  return p.brand + (p.warrantyMonths?' · '+p.warrantyMonths+'mo warranty':'');
+  if (p.size)   return p.size + (p.fabric?' · '+p.fabric:'');
+  if (p.author) return p.author;
+  return '';
+}
+
+function prodCardHTML(p, showBuy=true) {
+  return `
+  <div class="prod-card ${typeClass(p.type)} fade-up" onclick="quickLookup('${p.id}')">
+    <div class="prod-type-badge ${badgeClass(p.type)}">${p.type}</div>
+    <div class="prod-name">${p.name}</div>
+    <div class="prod-extra">${extra(p)}</div>
+    <div class="prod-row">
+      <span class="prod-original">$${p.price.toFixed(2)}</span>
+      <span class="prod-discount">−${p.discount}%</span>
+    </div>
+    <div class="prod-final">$${p.finalPrice.toFixed(2)}</div>
+    <div class="prod-stock">Stock: ${p.stock} units · ID: ${p.id}</div>
+    ${showBuy?`<button class="buy-btn" onclick="event.stopPropagation();quickBuy('${p.id}')">Add to cart</button>`:''}
+  </div>`;
+}
+
+// ── Dashboard ──────────────────────────────────────────────────
+function renderDash(filter=dashFilter) {
+  const list = filter==='All' ? allProducts : allProducts.filter(p=>p.type===filter);
+  document.getElementById('dash-grid').innerHTML = list.map(p=>prodCardHTML(p)).join('');
+}
+function filterDash(el, cat) {
+  dashFilter = cat;
+  document.querySelectorAll('#dash-filters .filter-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderDash(cat);
+}
+
+// ── Catalog ────────────────────────────────────────────────────
+function renderCatalog(filter=catFilter) {
+  const list = filter==='All' ? allProducts : allProducts.filter(p=>p.type===filter);
+  document.getElementById('cat-grid').innerHTML = list.map(p=>prodCardHTML(p)).join('');
+}
+function filterCat(el, cat) {
+  catFilter = cat;
+  document.querySelectorAll('#cat-filters .filter-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderCatalog(cat);
+}
+
+// ── Search ─────────────────────────────────────────────────────
+function onSearch(q) {
+  q = q.toLowerCase();
+  const list = allProducts.filter(p=>
+    p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q) || p.type.toLowerCase().includes(q)
+  );
+  document.getElementById('dash-grid').innerHTML = list.map(p=>prodCardHTML(p)).join('');
+}
+
+// ── Hash Lookup ────────────────────────────────────────────────
+function renderIdChips() {
+  document.getElementById('id-chips').innerHTML = allProducts.map(p=>
+    `<span class="id-chip" onclick="quickLookup('${p.id}')">${p.id}</span>`
+  ).join('');
+}
+
+async function doLookup() {
+  const id = document.getElementById('lookup-id').value.trim().toUpperCase();
+  if (!id) return;
+  try {
+    const p = await api('/api/products/'+id);
+    if (p.error) {
+      document.getElementById('lookup-result').innerHTML = `<div class="server-error">No product found for key "<strong>${id}</strong>"</div>`;
+      return;
+    }
+    document.getElementById('lookup-result').innerHTML = `
+      <div class="lookup-box fade-up">
+        <div class="prod-type-badge ${badgeClass(p.type)}" style="margin-bottom:16px">${p.type}</div>
+        <div style="font-family:var(--font-head);font-size:22px;font-weight:800;margin-bottom:16px">${p.name}</div>
+        <div class="result-grid">
+          <div class="result-item"><div class="result-label">Product ID (hash key)</div><div class="result-val" style="font-family:monospace;color:var(--accent2)">${p.id}</div></div>
+          <div class="result-item"><div class="result-label">Category</div><div class="result-val">${p.category}</div></div>
+          <div class="result-item"><div class="result-label">Original price</div><div class="result-val">$${p.price.toFixed(2)}</div></div>
+          <div class="result-item"><div class="result-label">Discount</div><div class="result-val">${p.discount}%</div></div>
+          <div class="result-item"><div class="result-label">Final price</div><div class="result-val" style="color:var(--accent)">$${p.finalPrice.toFixed(2)}</div></div>
+          <div class="result-item"><div class="result-label">Stock</div><div class="result-val">${p.stock} units</div></div>
+          <div class="result-item" style="grid-column:1/-1"><div class="result-label">Details</div><div class="result-val">${extra(p)}</div></div>
+        </div>
+      </div>`;
+  } catch(e) { document.getElementById('lookup-result').innerHTML = `<div class="server-error">Backend offline</div>`; }
+}
+
+function quickLookup(id) {
+  navigate('lookup');
+  document.getElementById('lookup-id').value = id;
+  doLookup();
+}
+
+// ── Recommendations ────────────────────────────────────────────
+function setAlgo(a) {
+  currentAlgo = a;
+  document.getElementById('btn-bfs').classList.toggle('active', a==='BFS');
+  document.getElementById('btn-dfs').classList.toggle('active', a==='DFS');
+  loadRecs();
+}
+
+async function loadRecs() {
+  const user = document.getElementById('rec-user').value;
+  try {
+    const data = await api(`/api/recommend/${user}/${currentAlgo}`);
+    const owned = data.purchased || [];
+    const recs  = data.recommendations || [];
+
+    const ownedHTML = owned.length
+      ? owned.map(id=>{ const p=allProducts.find(x=>x.id===id); return p?`<span class="owned-chip">${p.name}</span>`:''; }).join('')
+      : '<span style="color:var(--muted);font-size:13px">No purchases yet</span>';
+
+    const recsHTML = recs.length
+      ? `<div class="rec-grid">${recs.map(p=>`
+          <div class="prod-card ${typeClass(p.type)} fade-up">
+            <div class="prod-type-badge ${badgeClass(p.type)}">${p.type}</div>
+            <div class="prod-name">${p.name}</div>
+            <div class="prod-final">$${p.finalPrice.toFixed(2)}</div>
+            <div class="rec-why">Recommended via ${currentAlgo} graph traversal</div>
+          </div>`).join('')}</div>`
+      : `<div class="empty-rec">No new recommendations — this user has broad purchase history.</div>`;
+
+    document.getElementById('rec-output').innerHTML = `
+      <div class="rec-section-label">Already purchased (${owned.length})</div>
+      <div class="owned-chips">${ownedHTML}</div>
+      <div class="rec-section-label">Recommended via ${currentAlgo} (${recs.length})</div>
+      ${recsHTML}`;
+  } catch(e) {
+    document.getElementById('rec-output').innerHTML = `<div class="server-error">Backend offline</div>`;
+  }
+}
+
+// ── Graph ──────────────────────────────────────────────────────
+async function drawGraph() {
+  try {
+    const data = await api('/api/graph');
+    const canvas = document.getElementById('graph-canvas');
+    canvas.width  = canvas.offsetWidth || 800;
+    canvas.height = 500;
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    const users = data.userNodes || [];
+    const prods = data.productNodes || [];
+    const edges = data.edges || [];
+    const W = canvas.width, H = canvas.height;
+
+    // positions
+    const uPos = {}, pPos = {};
+    users.forEach((u,i) => { uPos[u] = {x:100, y:40+i*(H-80)/(users.length-1||1)}; });
+    prods.forEach((p,i) => { pPos[p.id] = {x:W-100, y:40+i*(H-80)/(prods.length-1||1)}; });
+
+    const typeColor = t => t==='Electronics'?'#47ffe8':t==='Clothing'?'#ff6b9d':'#ffa347';
+
+    // Draw edges
+    edges.forEach(e => {
+      const from = uPos[e.from], prod = prods.find(p=>p.id===e.to);
+      const to = pPos[e.to];
+      if (!from||!to) return;
+      ctx.beginPath();
+      ctx.moveTo(from.x, from.y);
+      ctx.lineTo(to.x, to.y);
+      ctx.strokeStyle = prod ? typeColor(prod.type)+'55' : '#ffffff22';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    });
+
+    // Draw user nodes
+    users.forEach(u => {
+      const {x,y} = uPos[u];
+      ctx.beginPath();
+      ctx.arc(x,y,20,0,Math.PI*2);
+      ctx.fillStyle = '#47ffe822';
+      ctx.fill();
+      ctx.strokeStyle = '#47ffe8';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = '#47ffe8';
+      ctx.font = 'bold 12px DM Sans, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(u, x, y);
+    });
+
+    // Draw product nodes
+    prods.forEach(p => {
+      const {x,y} = pPos[p.id];
+      const col = typeColor(p.type);
+      ctx.beginPath();
+      ctx.arc(x,y,18,0,Math.PI*2);
+      ctx.fillStyle = col+'22';
+      ctx.fill();
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = col;
+      ctx.font = 'bold 10px DM Sans, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(p.id, x, y);
+      ctx.fillStyle = '#a09ea8';
+      ctx.font = '11px DM Sans, sans-serif';
+      ctx.textAlign = 'left';
+      const label = p.name.length>24?p.name.slice(0,24)+'…':p.name;
+      ctx.fillText(label, x+24, y);
+    });
+
+  } catch(e) { /* backend offline */ }
+}
+
+// ── Purchase ───────────────────────────────────────────────────
+function renderProductSelect() {
+  const sel = document.getElementById('buy-pid');
+  sel.innerHTML = allProducts.map(p=>
+    `<option value="${p.id}">${p.id} — ${p.name} ($${p.finalPrice.toFixed(2)})</option>`
+  ).join('');
+}
+
+async function doPurchase() {
+  const user = document.getElementById('buy-user').value.trim();
+  const pid  = document.getElementById('buy-pid').value;
+  const qty  = parseInt(document.getElementById('buy-qty').value)||1;
+  const sEl  = document.getElementById('buy-success');
+  const eEl  = document.getElementById('buy-error');
+  sEl.style.display='none'; eEl.style.display='none';
+
+  if (!user) { eEl.textContent='Please enter a user ID.'; eEl.style.display='block'; return; }
+
+  try {
+    const res = await api('/api/purchase','POST',{user,productId:pid,qty});
+    if (res.error) { eEl.textContent=res.error; eEl.style.display='block'; return; }
+
+    sEl.textContent = `✓ Purchased ${qty}× ${res.product.name} for $${res.total.toFixed(2)}`;
+    sEl.style.display = 'block';
+    purchaseLog.unshift({user, name:res.product.name, qty, total:res.total.toFixed(2)});
+
+    // Refresh data
+    allProducts = await api('/api/products');
+    allUsers    = await api('/api/users');
+    renderStats();
+    renderDash();
+    renderCatalog();
+
+    document.getElementById('purchase-log').innerHTML = purchaseLog.slice(0,10).map(l=>
+      `<div class="log-item">
+        <span><span class="log-user">${l.user}</span> → ${l.name} ×${l.qty}</span>
+        <span class="log-total">$${l.total}</span>
+      </div>`
+    ).join('');
+  } catch(e) { eEl.textContent='Backend offline.'; eEl.style.display='block'; }
+}
+
+function quickBuy(pid) {
+  navigate('purchase');
+  document.getElementById('buy-pid').value = pid;
+}
+
+// ── Users ──────────────────────────────────────────────────────
+function renderUsers() {
+  document.getElementById('users-grid').innerHTML = allUsers.map(u=>
+    `<div class="user-card">
+      <div class="user-avatar">${u.user[0]}</div>
+      <div class="user-name">${u.user}</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px">${u.purchases.length} product${u.purchases.length!==1?'s':''} purchased</div>
+      <div class="user-chips">${u.purchases.map(id=>
+        `<span class="user-chip">${id}</span>`
+      ).join('')}</div>
+    </div>`
+  ).join('');
+}
+
+// ── Init ───────────────────────────────────────────────────────
+boot();
+</script>
+</body>
+</html>
